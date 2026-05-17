@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<title>Casa Juntos</title>
+<title>Casa Rita e Bruno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
 <style>
@@ -214,7 +214,7 @@ html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;colo
 
 <!-- CONFIG SCREEN -->
 <div id="configScreen">
-  <div class="config-logo">Casa <em>Juntos</em></div>
+  <div class="config-logo">Casa <em>Rita e Bruno</em></div>
   <p class="config-subtitle">Para sincronizar entre os dois iPhones,<br/>precisamos de ligar ao Firebase.</p>
   <div class="config-step">
     <label>Firebase API Key</label>
@@ -234,7 +234,7 @@ html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;colo
 
 <!-- USER SELECT SCREEN -->
 <div id="userSelectScreen">
-  <div class="us-logo">Casa <em>Juntos</em></div>
+  <div class="us-logo">Casa <em>Rita e Bruno</em></div>
   <p class="us-sub">Quem és tu?</p>
   <div class="us-cards">
     <button class="us-card bruno-card" onclick="selectUserAndEnter('Bruno')">
@@ -257,7 +257,7 @@ html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;colo
 <div id="app" style="display:none">
   <div class="offline-banner" id="offlineBanner">Sem ligação — a tentar reconectar...</div>
   <div class="header">
-    <div class="header-brand">Casa <em>Juntos</em></div>
+    <div class="header-brand">Casa <em>Rita e Bruno</em></div>
     <div style="display:flex;align-items:center;gap:8px">
       <div class="sync-dot" id="syncDot" title="Sincronizado"></div>
       <div class="user-switcher" onclick="toggleDropdown()">
@@ -422,6 +422,39 @@ html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;colo
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- EDIT SPENDING MODAL -->
+<div class="modal-overlay" id="editSpendOverlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Editar gasto</div>
+    <div class="modal-sub">Corrige o valor ou o modo de pagamento do último registo.</div>
+    <div class="modal-input-row">
+      <label>Valor</label>
+      <input class="price-input" id="editPriceInput" type="number" step="0.01" min="0" placeholder="0.00"/>
+      <span style="font-size:16px;font-weight:500;color:var(--text)">€</span>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px">Modo de pagamento</div>
+      <div style="display:flex;gap:8px">
+        <button class="pay-btn edit-pay-btn" id="epay-refeicao" onclick="selectEditPay('Cartão Refeição',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Refeição
+        </button>
+        <button class="pay-btn edit-pay-btn" id="epay-mb" onclick="selectEditPay('Multibanco',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h.01M10 15h4"/></svg>
+          Multibanco
+        </button>
+        <button class="pay-btn edit-pay-btn" id="epay-dinheiro" onclick="selectEditPay('Dinheiro',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>
+          Dinheiro
+        </button>
+      </div>
+    </div>
+    <button class="modal-btn confirm" onclick="confirmEditSpending()">Guardar alteração</button>
+    <button class="modal-btn cancel" onclick="closeEditModal()">Cancelar</button>
+  </div>
+</div>
 
 <!-- Firebase -->
 <script type="module">
@@ -644,15 +677,21 @@ function renderChart(){
     document.getElementById('ritaSpendBar').style.width = rsp+'%';
   },50);
 
-  document.getElementById('spendHistory').innerHTML = filtered.length ? filtered.map(s=>`
+  // most recent spending id for edit button
+  const mostRecentId = filtered.length ? filtered[0].id : null;
+
+  document.getElementById('spendHistory').innerHTML = filtered.length ? filtered.map((s,i)=>`
     <div class="spend-record">
       <div class="bar-avatar" style="background:${s.user==='Rita'?'var(--rita)':'var(--bruno)'};width:28px;height:28px;font-size:11px">${s.user[0]}</div>
       <div class="spend-info">
         <div class="spend-label">${s.label||'Compras'}${s.payMethod?` · <span style="font-size:11px;padding:1px 6px;border-radius:6px;background:var(--surface2);color:var(--text2)">${s.payMethod}</span>`:''}</div>
         <div class="spend-date">${s.date||''}</div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px">
+      <div style="display:flex;align-items:center;gap:6px">
         <div class="spend-amount">${s.amount.toFixed(2)} €</div>
+        ${s.id===mostRecentId?`<button onclick="editSpending('${s.id}',${s.amount},'${s.payMethod||''}')" class="del-btn" title="Editar valor" style="color:var(--bruno)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>`:''}
         <button onclick="deleteSpending('${s.id}')" class="del-btn" title="Apagar registo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
         </button>
@@ -758,6 +797,39 @@ window.confirmTotal = async function(){
 
 window.closeModal = function(){
   document.getElementById('modalOverlay').classList.remove('show');
+};
+
+let editSpendingId = null;
+let selectedEditPayMethod = null;
+
+window.editSpending = function(id, amount, payMethod){
+  editSpendingId = id;
+  selectedEditPayMethod = payMethod || null;
+  document.getElementById('editPriceInput').value = amount;
+  document.querySelectorAll('.edit-pay-btn').forEach(b=>b.classList.remove('selected'));
+  if(payMethod==='Cartão Refeição') document.getElementById('epay-refeicao').classList.add('selected');
+  else if(payMethod==='Multibanco') document.getElementById('epay-mb').classList.add('selected');
+  else if(payMethod==='Dinheiro') document.getElementById('epay-dinheiro').classList.add('selected');
+  document.getElementById('editSpendOverlay').classList.add('show');
+};
+
+window.selectEditPay = function(method, el){
+  selectedEditPayMethod = method;
+  document.querySelectorAll('.edit-pay-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+};
+
+window.confirmEditSpending = async function(){
+  const val = parseFloat(document.getElementById('editPriceInput').value);
+  if(isNaN(val)||val<=0){ showToast('Introduz um valor válido'); return; }
+  if(!selectedEditPayMethod){ showToast('Escolhe o modo de pagamento'); return; }
+  await updateDoc(doc(db,'spendings',editSpendingId),{amount:val, payMethod:selectedEditPayMethod});
+  closeEditModal();
+  showToast('Registo atualizado!');
+};
+
+window.closeEditModal = function(){
+  document.getElementById('editSpendOverlay').classList.remove('show');
 };
 
 window.deleteSpending = async function(id){
