@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Casa Juntos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #F7F4EF;
+  --surface: #FFFFFF;
+  --surface2: #F0EDE8;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #1A1714;
+  --text2: #6B6560;
+  --text3: #A09B96;
+  --bruno: #3D5A80;
+  --bruno-light: #E8EEF5;
+  --rita: #C0666A;
+  --rita-light: #F9EAEA;
+  --accent: #3D5A80;
+  --green: #3A7D5C;
+  --green-light: #E8F5EE;
+  --amber: #B07D2A;
+  --amber-light: #FBF3E2;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative}
+
+/* CONFIG SCREEN */
+#configScreen{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;max-width:430px;margin:0 auto}
+.config-logo{font-family:'DM Serif Display',serif;font-size:36px;color:var(--text);margin-bottom:8px}
+.config-logo span{font-style:italic;color:var(--rita)}
+.config-subtitle{font-size:14px;color:var(--text2);margin-bottom:40px;text-align:center;line-height:1.6}
+.config-step{width:100%;margin-bottom:20px}
+.config-step label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);display:block;margin-bottom:8px}
+.config-step input{width:100%;height:52px;padding:0 16px;border-radius:var(--radius-sm);border:1.5px solid var(--border2);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);outline:none}
+.config-step input:focus{border-color:var(--accent)}
+.config-btn{width:100%;height:52px;background:var(--text);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;margin-top:8px}
+.config-note{font-size:12px;color:var(--text3);text-align:center;margin-top:20px;line-height:1.6}
+.config-note a{color:var(--accent);text-decoration:none}
+
+/* HEADER */
+.header{padding:52px 20px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.header-brand{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text)}
+.header-brand em{font-style:italic;color:var(--rita)}
+.user-switcher{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border2);border-radius:24px;padding:6px 14px 6px 8px;cursor:pointer}
+.user-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+.user-name{font-size:13px;font-weight:500}
+.user-chevron{font-size:11px;color:var(--text3);margin-left:2px}
+
+/* USER DROPDOWN */
+.user-dropdown{position:absolute;top:100px;right:20px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px;z-index:50;min-width:160px;box-shadow:var(--shadow);display:none}
+.user-dropdown.show{display:block}
+.ud-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500}
+.ud-item:hover{background:var(--surface2)}
+.ud-dot{width:10px;height:10px;border-radius:50%}
+
+/* TABS */
+.tabs{display:flex;margin:0 20px 16px;background:var(--surface2);border-radius:var(--radius-sm);padding:4px;gap:2px;flex-shrink:0}
+.tab{flex:1;height:36px;border-radius:8px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab svg{width:14px;height:14px}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* VIEWS */
+.views{flex:1;overflow:hidden;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;padding:0 20px 100px;display:none}
+.view.active{display:block}
+
+/* ADD BAR */
+.add-bar{display:flex;gap:8px;margin-bottom:16px;position:sticky;top:0;z-index:10;padding:4px 0 8px;background:var(--bg)}
+.add-input{flex:1;height:46px;padding:0 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border2);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none}
+.add-input:focus{border-color:var(--accent)}
+.icon-btn{width:46px;height:46px;border-radius:var(--radius-sm);border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);flex-shrink:0;transition:all .15s}
+.icon-btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+.icon-btn.listening{background:var(--rita);border-color:var(--rita);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* FILTER */
+.filter-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.filter-row::-webkit-scrollbar{display:none}
+.fpill{height:30px;padding:0 12px;border-radius:15px;border:1.5px solid var(--border2);background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s}
+.fpill.active{background:var(--text);border-color:var(--text);color:#fff}
+
+/* TASK CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;transition:opacity .2s}
+.card.done{opacity:.5}
+.card.done .card-text{text-decoration:line-through}
+.check-circle{width:26px;height:26px;border-radius:50%;border:2px solid var(--border2);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.check-circle.done{background:var(--green);border-color:var(--green)}
+.check-circle svg{width:12px;height:12px;stroke:#fff;stroke-width:2.5;fill:none;display:none}
+.check-circle.done svg{display:block}
+.card-body{flex:1;min-width:0}
+.card-text{font-size:14px;line-height:1.45;color:var(--text);word-break:break-word}
+.card-meta{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:8px}
+.pill-bruno{background:var(--bruno-light);color:var(--bruno)}
+.pill-rita{background:var(--rita-light);color:var(--rita)}
+.pill-done{background:var(--green-light);color:var(--green)}
+.del-btn{width:30px;height:30px;border:none;background:transparent;cursor:pointer;color:var(--text3);display:flex;align-items:center;justify-content:center;border-radius:8px;flex-shrink:0}
+.del-btn:hover{color:var(--rita);background:var(--rita-light)}
+.del-btn svg{width:15px;height:15px}
+
+/* SECTION LABEL */
+.slabel{font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;margin-top:4px}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty svg{width:48px;height:48px;margin-bottom:12px;opacity:.35}
+.empty p{font-size:14px}
+
+/* CHART */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px}
+.stat-n{font-size:26px;font-weight:600;color:var(--text)}
+.stat-l{font-size:12px;color:var(--text3);margin-top:2px}
+.chart-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.chart-section h3{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:16px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bar-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0}
+.bar-wrap{flex:1}
+.bar-top{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:5px}
+.bar-track{height:9px;background:var(--surface2);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.recent-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.recent-item:last-child{border-bottom:none}
+.rdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* SPENDING */
+.spending-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.spending-section h3{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:14px}
+.spend-record{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.spend-record:last-child{border-bottom:none}
+.spend-info{flex:1;min-width:0}
+.spend-label{font-size:13px;color:var(--text)}
+.spend-date{font-size:11px;color:var(--text3)}
+.spend-amount{font-size:15px;font-weight:600;color:var(--text)}
+
+/* SHOP */
+.shop-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.shop-cb{width:22px;height:22px;border-radius:6px;border:2px solid var(--border2);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.shop-cb.done{background:var(--accent);border-color:var(--accent)}
+.shop-cb svg{width:11px;height:11px;stroke:#fff;stroke-width:2.5;fill:none;display:none}
+.shop-cb.done svg{display:block}
+.shop-text{flex:1;font-size:14px;color:var(--text)}
+.shop-text.done{text-decoration:line-through;color:var(--text3)}
+
+/* TOTAL MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:none;align-items:flex-end;justify-content:center;max-width:430px;margin:0 auto}
+.modal-overlay.show{display:flex}
+.modal-sheet{background:var(--surface);border-radius:24px 24px 0 0;padding:24px 24px 40px;width:100%}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+.modal-items{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:20px;max-height:180px;overflow-y:auto}
+.modal-item{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);color:var(--text2)}
+.modal-item:last-child{border-bottom:none}
+.modal-input-row{display:flex;gap:8px;margin-bottom:16px;align-items:center}
+.modal-input-row label{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap}
+.price-input{flex:1;height:46px;padding:0 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border2);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;color:var(--text);outline:none;text-align:right}
+.price-input:focus{border-color:var(--accent)}
+.modal-btn{width:100%;height:50px;border-radius:var(--radius-sm);border:none;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer}
+.modal-btn.confirm{background:var(--text);color:#fff;margin-bottom:10px}
+.modal-btn.cancel{background:var(--surface2);color:var(--text2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:200;max-width:300px;text-align:center}
+.toast.show{opacity:1}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:rgba(247,244,239,.92);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;padding:10px 0 28px}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px;border:none;background:transparent;color:var(--text3);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;transition:color .2s}
+.nav-btn.active{color:var(--text)}
+.nav-btn svg{width:22px;height:22px}
+
+/* SYNC indicator */
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);position:absolute;top:10px;right:10px}
+.sync-dot.off{background:var(--amber)}
+
+/* Offline banner */
+.offline-banner{background:var(--amber-light);border-bottom:1px solid rgba(176,125,42,.2);padding:8px 20px;font-size:12px;color:var(--amber);text-align:center;display:none}
+.offline-banner.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- CONFIG SCREEN -->
+<div id="configScreen">
+  <div class="config-logo">Casa <em>Juntos</em></div>
+  <p class="config-subtitle">Para sincronizar entre os dois iPhones,<br/>precisamos de ligar ao Firebase.</p>
+  <div class="config-step">
+    <label>Firebase API Key</label>
+    <input id="cfgApiKey" placeholder="AIzaSy..." autocomplete="off" spellcheck="false"/>
+  </div>
+  <div class="config-step">
+    <label>Project ID</label>
+    <input id="cfgProjectId" placeholder="casa-juntos-xxxxx" autocomplete="off" spellcheck="false"/>
+  </div>
+  <button class="config-btn" onclick="saveConfig()">Entrar na app →</button>
+  <p class="config-note">
+    Cria um projeto gratuito em <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a><br/>
+    Firestore Database → Criar → modo teste<br/>
+    Configurações do projeto → API Key e Project ID
+  </p>
+</div>
+
+<div id="app" style="display:none">
+  <div class="offline-banner" id="offlineBanner">Sem ligação — a tentar reconectar...</div>
+  <div class="header">
+    <div class="header-brand">Casa <em>Juntos</em></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="sync-dot" id="syncDot" title="Sincronizado"></div>
+      <div class="user-switcher" onclick="toggleDropdown()">
+        <div class="user-avatar" id="headerAvatar"></div>
+        <span class="user-name" id="headerName"></span>
+        <span class="user-chevron">▾</span>
+      </div>
+    </div>
+  </div>
+  <div class="user-dropdown" id="dropdown">
+    <div class="ud-item" onclick="switchUser('Bruno')">
+      <div class="ud-dot" style="background:var(--bruno)"></div> Bruno
+    </div>
+    <div class="ud-item" onclick="switchUser('Rita')">
+      <div class="ud-dot" style="background:var(--rita)"></div> Rita
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('tasks',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Tarefas
+    </button>
+    <button class="tab" onclick="setTab('chart',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Stats
+    </button>
+    <button class="tab" onclick="setTab('shop',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Compras
+    </button>
+  </div>
+  <div class="views">
+    <div class="view active" id="view-tasks">
+      <div class="add-bar">
+        <input class="add-input" id="taskInput" placeholder="Nova tarefa..." onkeydown="if(event.key==='Enter')addTask()"/>
+        <button class="icon-btn" id="voiceTaskBtn" onclick="startVoice('task')" title="Ditar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+        </button>
+        <button class="icon-btn primary" onclick="addTask()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="filter-row">
+        <button class="fpill active" onclick="setFilter('all',this)">Todas</button>
+        <button class="fpill" onclick="setFilter('pending',this)">Pendentes</button>
+        <button class="fpill" onclick="setFilter('done',this)">Concluídas</button>
+        <button class="fpill" onclick="setFilter('bruno',this)">Bruno</button>
+        <button class="fpill" onclick="setFilter('rita',this)">Rita</button>
+      </div>
+      <div id="taskList"></div>
+    </div>
+
+    <div class="view" id="view-chart">
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="chart-section">
+        <h3>Tarefas concluídas</h3>
+        <div class="bar-row">
+          <div class="bar-avatar" style="background:var(--bruno)">B</div>
+          <div class="bar-wrap">
+            <div class="bar-top"><span>Bruno</span><span id="brunoStat">0 (0%)</span></div>
+            <div class="bar-track"><div class="bar-fill" id="brunoBar" style="width:0%;background:var(--bruno)"></div></div>
+          </div>
+        </div>
+        <div class="bar-row" style="margin-bottom:0">
+          <div class="bar-avatar" style="background:var(--rita)">R</div>
+          <div class="bar-wrap">
+            <div class="bar-top"><span>Rita</span><span id="ritaStat">0 (0%)</span></div>
+            <div class="bar-track"><div class="bar-fill" id="ritaBar" style="width:0%;background:var(--rita)"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="spending-section" id="spendingSection">
+        <h3>Gastos nas compras</h3>
+        <div class="bar-row" style="margin-bottom:14px">
+          <div class="bar-avatar" style="background:var(--bruno)">B</div>
+          <div class="bar-wrap">
+            <div class="bar-top"><span>Bruno</span><span id="brunoSpend">0.00 €</span></div>
+            <div class="bar-track"><div class="bar-fill" id="brunoSpendBar" style="width:0%;background:var(--bruno)"></div></div>
+          </div>
+        </div>
+        <div class="bar-row" style="margin-bottom:14px">
+          <div class="bar-avatar" style="background:var(--rita)">R</div>
+          <div class="bar-wrap">
+            <div class="bar-top"><span>Rita</span><span id="ritaSpend">0.00 €</span></div>
+            <div class="bar-track"><div class="bar-fill" id="ritaSpendBar" style="width:0%;background:var(--rita)"></div></div>
+          </div>
+        </div>
+        <div id="spendHistory"></div>
+      </div>
+      <div class="chart-section">
+        <h3>Últimas tarefas concluídas</h3>
+        <div id="recentDone"></div>
+      </div>
+    </div>
+
+    <div class="view" id="view-shop">
+      <div class="add-bar">
+        <input class="add-input" id="shopInput" placeholder="Adicionar à lista..." onkeydown="if(event.key==='Enter')addShop()"/>
+        <button class="icon-btn" id="voiceShopBtn" onclick="startVoice('shop')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+        </button>
+        <button class="icon-btn primary" onclick="addShop()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div id="shopList"></div>
+      <div style="margin-top:8px">
+        <button onclick="clearBought()" style="width:100%;height:40px;border-radius:var(--radius-sm);border:1.5px solid var(--border2);background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text2);cursor:pointer">Limpar itens comprados</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOTAL MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Compras concluídas!</div>
+    <div class="modal-sub">Qual foi o valor total gasto nesta ida às compras?</div>
+    <div class="modal-items" id="modalItems"></div>
+    <div class="modal-input-row">
+      <label>Total gasto</label>
+      <input class="price-input" id="priceInput" type="number" step="0.01" min="0" placeholder="0.00"/>
+      <span style="font-size:16px;font-weight:500;color:var(--text)">€</span>
+    </div>
+    <button class="modal-btn confirm" onclick="confirmTotal()">Registar gasto</button>
+    <button class="modal-btn cancel" onclick="closeModal()">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, addDoc, onSnapshot, updateDoc, deleteDoc, doc, serverTimestamp, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+let db, tasksUnsub, shopUnsub, spendingUnsub;
+let currentUser = localStorage.getItem('cj_user') || 'Bruno';
+let taskFilter = 'all';
+let recognition = null;
+let pendingTotalItems = [];
+let tasks = [], shopItems = [], spendings = [];
+
+// ---- CONFIG ----
+const cfg = JSON.parse(localStorage.getItem('cj_config') || 'null');
+if(cfg) startApp(cfg);
+
+window.saveConfig = function(){
+  const apiKey = document.getElementById('cfgApiKey').value.trim();
+  const projectId = document.getElementById('cfgProjectId').value.trim();
+  if(!apiKey || !projectId){ showToast('Preenche os dois campos'); return; }
+  const config = {apiKey, projectId, authDomain:`${projectId}.firebaseapp.com`, storageBucket:`${projectId}.appspot.com`, messagingSenderId:'', appId:''};
+  localStorage.setItem('cj_config', JSON.stringify(config));
+  startApp(config);
+};
+
+function startApp(config){
+  try{
+    const app = initializeApp(config);
+    db = getFirestore(app);
+    document.getElementById('configScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('app').style.flexDirection = 'column';
+    document.getElementById('app').style.height = '100%';
+    updateUserUI();
+    subscribeAll();
+  } catch(e){ showToast('Erro Firebase: verifica as credenciais'); }
+}
+
+function subscribeAll(){
+  const setSynced = v => {
+    document.getElementById('syncDot').className = 'sync-dot' + (v?'':' off');
+    document.getElementById('offlineBanner').className = 'offline-banner' + (v?'':' show');
+  };
+
+  tasksUnsub = onSnapshot(
+    query(collection(db,'tasks'), orderBy('createdAt','desc')),
+    snap => { tasks = snap.docs.map(d=>({id:d.id,...d.data()})); renderTasks(); setSynced(true); },
+    () => setSynced(false)
+  );
+  shopUnsub = onSnapshot(
+    query(collection(db,'shop'), orderBy('createdAt','asc')),
+    snap => { shopItems = snap.docs.map(d=>({id:d.id,...d.data()})); renderShop(); },
+    () => {}
+  );
+  spendingUnsub = onSnapshot(
+    query(collection(db,'spendings'), orderBy('createdAt','desc')),
+    snap => { spendings = snap.docs.map(d=>({id:d.id,...d.data()})); if(currentTab==='chart') renderChart(); },
+    () => {}
+  );
+}
+
+// ---- USER ----
+window.toggleDropdown = function(){
+  document.getElementById('dropdown').classList.toggle('show');
+};
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.user-switcher') && !e.target.closest('#dropdown'))
+    document.getElementById('dropdown').classList.remove('show');
+});
+window.switchUser = function(name){
+  currentUser = name;
+  localStorage.setItem('cj_user', name);
+  updateUserUI();
+  document.getElementById('dropdown').classList.remove('show');
+};
+function updateUserUI(){
+  const isRita = currentUser==='Rita';
+  document.getElementById('headerAvatar').textContent = currentUser[0];
+  document.getElementById('headerAvatar').style.background = isRita ? 'var(--rita)' : 'var(--bruno)';
+  document.getElementById('headerName').textContent = currentUser;
+}
+
+// ---- TASKS ----
+window.addTask = async function(){
+  const inp = document.getElementById('taskInput');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value='';
+  await addDoc(collection(db,'tasks'),{text, creator:currentUser, done:false, doneBy:null, doneAt:null, createdAt:serverTimestamp()});
+  showToast('Tarefa adicionada ✓');
+};
+
+window.toggleTask = async function(id){
+  const t = tasks.find(x=>x.id===id);
+  if(!t) return;
+  const done = !t.done;
+  await updateDoc(doc(db,'tasks',id),{done, doneBy: done?currentUser:null, doneByColor: done?(currentUser==='Rita'?'var(--rita)':'var(--bruno)'):null, doneAt: done?new Date().toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):null});
+  if(done) showToast('Feito por ' + currentUser + '! 🎉');
+};
+
+window.deleteTask = async function(id){
+  await deleteDoc(doc(db,'tasks',id));
+};
+
+window.setFilter = function(f, el){
+  taskFilter = f;
+  document.querySelectorAll('.fpill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderTasks();
+};
+
+function renderTasks(){
+  const list = document.getElementById('taskList');
+  let filtered = tasks;
+  if(taskFilter==='pending') filtered = tasks.filter(t=>!t.done);
+  else if(taskFilter==='done') filtered = tasks.filter(t=>t.done);
+  else if(taskFilter==='bruno') filtered = tasks.filter(t=>t.creator==='Bruno'||t.doneBy==='Bruno');
+  else if(taskFilter==='rita') filtered = tasks.filter(t=>t.creator==='Rita'||t.doneBy==='Rita');
+  if(!filtered.length){
+    list.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><p>Nenhuma tarefa aqui</p></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(t=>`
+    <div class="card ${t.done?'done':''}">
+      <button class="check-circle ${t.done?'done':''}" onclick="toggleTask('${t.id}')">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+      <div class="card-body">
+        <div class="card-text">${esc(t.text)}</div>
+        <div class="card-meta">
+          <span class="pill ${t.creator==='Rita'?'pill-rita':'pill-bruno'}">${t.creator}</span>
+          ${t.done?`<span class="pill pill-done">✓ ${t.doneBy} · ${t.doneAt||''}</span>`:''}
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteTask('${t.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+    </div>`).join('');
+}
+
+// ---- CHART ----
+let currentTab = 'tasks';
+window.setTab = function(tab, el){
+  currentTab = tab;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='chart') renderChart();
+};
+
+function renderChart(){
+  const done = tasks.filter(t=>t.done);
+  const bDone = done.filter(t=>t.doneBy==='Bruno').length;
+  const rDone = done.filter(t=>t.doneBy==='Rita').length;
+  const total = bDone+rDone;
+  const bp = total?Math.round(bDone/total*100):0;
+  const rp = total?Math.round(rDone/total*100):0;
+
+  document.getElementById('statGrid').innerHTML=`
+    <div class="stat-box"><div class="stat-n">${tasks.length}</div><div class="stat-l">tarefas totais</div></div>
+    <div class="stat-box"><div class="stat-n">${done.length}</div><div class="stat-l">concluídas</div></div>
+    <div class="stat-box"><div class="stat-n">${tasks.filter(t=>!t.done).length}</div><div class="stat-l">pendentes</div></div>
+    <div class="stat-box"><div class="stat-n">${shopItems.filter(s=>!s.done).length}</div><div class="stat-l">p/ comprar</div></div>`;
+
+  document.getElementById('brunoStat').textContent = `${bDone} (${bp}%)`;
+  document.getElementById('ritaStat').textContent = `${rDone} (${rp}%)`;
+  setTimeout(()=>{
+    document.getElementById('brunoBar').style.width = bp+'%';
+    document.getElementById('ritaBar').style.width = rp+'%';
+  },50);
+
+  // spending
+  const bSpend = spendings.filter(s=>s.user==='Bruno').reduce((a,s)=>a+s.amount,0);
+  const rSpend = spendings.filter(s=>s.user==='Rita').reduce((a,s)=>a+s.amount,0);
+  const tSpend = bSpend+rSpend;
+  const bsp = tSpend?Math.round(bSpend/tSpend*100):0;
+  const rsp = tSpend?Math.round(rSpend/tSpend*100):0;
+  document.getElementById('brunoSpend').textContent = bSpend.toFixed(2)+' €';
+  document.getElementById('ritaSpend').textContent = rSpend.toFixed(2)+' €';
+  setTimeout(()=>{
+    document.getElementById('brunoSpendBar').style.width = bsp+'%';
+    document.getElementById('ritaSpendBar').style.width = rsp+'%';
+  },50);
+  const hist = spendings.slice(0,6);
+  document.getElementById('spendHistory').innerHTML = hist.length?hist.map(s=>`
+    <div class="spend-record">
+      <div class="bar-avatar" style="background:${s.user==='Rita'?'var(--rita)':'var(--bruno)'};width:28px;height:28px;font-size:11px">${s.user[0]}</div>
+      <div class="spend-info"><div class="spend-label">${s.label||'Compras'}</div><div class="spend-date">${s.date||''}</div></div>
+      <div class="spend-amount">${s.amount.toFixed(2)} €</div>
+    </div>`).join(''):'<p style="font-size:13px;color:var(--text3);text-align:center;padding:10px 0">Nenhum gasto registado ainda</p>';
+
+  // recent done
+  const recent = done.slice(0,5);
+  document.getElementById('recentDone').innerHTML = recent.length?recent.map(t=>`
+    <div class="recent-item">
+      <div class="rdot" style="background:${t.doneBy==='Rita'?'var(--rita)':'var(--bruno)'}"></div>
+      <span style="flex:1;font-size:13px;color:var(--text)">${esc(t.text)}</span>
+      <span style="font-size:11px;color:var(--text3)">${t.doneBy}</span>
+    </div>`).join(''):'<p style="font-size:13px;color:var(--text3);text-align:center;padding:10px 0">Nenhuma concluída ainda</p>';
+}
+
+// ---- SHOP ----
+window.addShop = async function(){
+  const inp = document.getElementById('shopInput');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value='';
+  await addDoc(collection(db,'shop'),{text, creator:currentUser, done:false, createdAt:serverTimestamp()});
+};
+
+window.toggleShop = async function(id){
+  const s = shopItems.find(x=>x.id===id);
+  if(!s) return;
+  await updateDoc(doc(db,'shop',id),{done:!s.done, checkedBy:!s.done?currentUser:null});
+  // check if all items done
+  const updated = shopItems.map(x=>x.id===id?{...x,done:!x.done}:x);
+  const pending = updated.filter(x=>!x.done);
+  if(pending.length===0 && updated.length>0){
+    setTimeout(()=>openTotalModal(updated), 400);
+  }
+};
+
+window.deleteShop = async function(id){
+  await deleteDoc(doc(db,'shop',id));
+};
+
+window.clearBought = async function(){
+  const bought = shopItems.filter(s=>s.done);
+  if(!bought.length){ showToast('Nenhum item comprado'); return; }
+  for(const s of bought) await deleteDoc(doc(db,'shop',s.id));
+  showToast('Lista limpa');
+};
+
+function renderShop(){
+  const list = document.getElementById('shopList');
+  const pending = shopItems.filter(s=>!s.done);
+  const bought = shopItems.filter(s=>s.done);
+  if(!shopItems.length){
+    list.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><p>Lista de compras vazia</p></div>`;
+    return;
+  }
+  let html='';
+  if(pending.length){ html+=`<div class="slabel">Por comprar (${pending.length})</div>`+pending.map(shopCard).join(''); }
+  if(bought.length){ html+=`<div class="slabel" style="margin-top:14px">Comprado (${bought.length})</div>`+bought.map(shopCard).join(''); }
+  list.innerHTML=html;
+}
+
+function shopCard(s){
+  const isRita = s.creator==='Rita';
+  return `<div class="shop-card">
+    <button class="shop-cb ${s.done?'done':''}" onclick="toggleShop('${s.id}')">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </button>
+    <span class="shop-text ${s.done?'done':''}">${esc(s.text)}</span>
+    <span class="pill ${isRita?'pill-rita':'pill-bruno'}" style="flex-shrink:0">${s.creator}</span>
+    <button class="del-btn" onclick="deleteShop('${s.id}')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+    </button>
+  </div>`;
+}
+
+// ---- TOTAL MODAL ----
+function openTotalModal(items){
+  pendingTotalItems = items;
+  document.getElementById('modalItems').innerHTML = items.map(i=>`
+    <div class="modal-item"><span>${esc(i.text)}</span><span style="color:var(--text3)">${i.checkedBy||''}</span></div>`).join('');
+  document.getElementById('priceInput').value='';
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+window.confirmTotal = async function(){
+  const val = parseFloat(document.getElementById('priceInput').value);
+  if(isNaN(val)||val<=0){ showToast('Introduz um valor válido'); return; }
+  await addDoc(collection(db,'spendings'),{
+    user: currentUser,
+    amount: val,
+    label: 'Compras · '+pendingTotalItems.length+' itens',
+    date: new Date().toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'}),
+    items: pendingTotalItems.map(i=>i.text),
+    createdAt: serverTimestamp()
+  });
+  closeModal();
+  showToast(`${val.toFixed(2)} € registados por ${currentUser}`);
+};
+
+window.closeModal = function(){
+  document.getElementById('modalOverlay').classList.remove('show');
+};
+
+// ---- VOICE ----
+window.startVoice = function(target){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){ showToast('Voz não suportada'); return; }
+  const SpeechRec = window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(recognition){ recognition.stop(); return; }
+  const btn = document.getElementById(target==='task'?'voiceTaskBtn':'voiceShopBtn');
+  recognition = new SpeechRec();
+  recognition.lang='pt-PT'; recognition.interimResults=true; recognition.continuous=false;
+  btn.classList.add('listening');
+  recognition.onresult = e=>{
+    const t = Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById(target==='task'?'taskInput':'shopInput').value=t;
+  };
+  recognition.onend = ()=>{ btn.classList.remove('listening'); recognition=null; };
+  recognition.onerror = ()=>{ btn.classList.remove('listening'); recognition=null; showToast('Erro de voz'); };
+  recognition.start();
+  showToast('A ouvir... fala agora');
+};
+
+// ---- UTILS ----
+function esc(s){ const d=document.createElement('div');d.textContent=s;return d.innerHTML; }
+window.showToast = function(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+};
+</script>
+</body>
+</html>
