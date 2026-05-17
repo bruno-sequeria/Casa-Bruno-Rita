@@ -330,7 +330,19 @@ html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;colo
         </div>
       </div>
       <div class="spending-section" id="spendingSection">
-        <h3>Gastos nas compras</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <h3 style="margin:0">Gastos nas compras</h3>
+          <div style="display:flex;gap:6px">
+            <select id="spendFilterYear" onchange="renderChart()" style="height:28px;padding:0 6px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text2);outline:none"></select>
+            <select id="spendFilterMonth" onchange="renderChart()" style="height:28px;padding:0 6px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text2);outline:none">
+              <option value="all">Todos os meses</option>
+              <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option>
+              <option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option>
+              <option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option>
+              <option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+            </select>
+          </div>
+        </div>
         <div class="bar-row" style="margin-bottom:14px">
           <div class="bar-avatar" style="background:var(--bruno)">B</div>
           <div class="bar-wrap">
@@ -599,9 +611,29 @@ function renderChart(){
     document.getElementById('ritaBar').style.width = rp+'%';
   },50);
 
-  // spending
-  const bSpend = spendings.filter(s=>s.user==='Bruno').reduce((a,s)=>a+s.amount,0);
-  const rSpend = spendings.filter(s=>s.user==='Rita').reduce((a,s)=>a+s.amount,0);
+  // populate year filter
+  const yearSel = document.getElementById('spendFilterYear');
+  const currentYear = new Date().getFullYear();
+  const years = [...new Set(spendings.map(s=>{
+    if(s.createdAt && s.createdAt.toDate) return s.createdAt.toDate().getFullYear();
+    return currentYear;
+  }))].sort((a,b)=>b-a);
+  if(!years.includes(currentYear)) years.unshift(currentYear);
+  const savedYear = yearSel.value || String(currentYear);
+  yearSel.innerHTML = years.map(y=>`<option value="${y}" ${String(y)===savedYear?'selected':''}>${y}</option>`).join('');
+
+  // filter spendings
+  const selYear = parseInt(yearSel.value);
+  const selMonth = document.getElementById('spendFilterMonth').value;
+  const filtered = spendings.filter(s=>{
+    const d = s.createdAt && s.createdAt.toDate ? s.createdAt.toDate() : new Date();
+    if(d.getFullYear() !== selYear) return false;
+    if(selMonth !== 'all' && d.getMonth() !== parseInt(selMonth)) return false;
+    return true;
+  });
+
+  const bSpend = filtered.filter(s=>s.user==='Bruno').reduce((a,s)=>a+s.amount,0);
+  const rSpend = filtered.filter(s=>s.user==='Rita').reduce((a,s)=>a+s.amount,0);
   const tSpend = bSpend+rSpend;
   const bsp = tSpend?Math.round(bSpend/tSpend*100):0;
   const rsp = tSpend?Math.round(rSpend/tSpend*100):0;
@@ -611,13 +643,21 @@ function renderChart(){
     document.getElementById('brunoSpendBar').style.width = bsp+'%';
     document.getElementById('ritaSpendBar').style.width = rsp+'%';
   },50);
-  const hist = spendings.slice(0,6);
-  document.getElementById('spendHistory').innerHTML = hist.length?hist.map(s=>`
+
+  document.getElementById('spendHistory').innerHTML = filtered.length ? filtered.map(s=>`
     <div class="spend-record">
       <div class="bar-avatar" style="background:${s.user==='Rita'?'var(--rita)':'var(--bruno)'};width:28px;height:28px;font-size:11px">${s.user[0]}</div>
-      <div class="spend-info"><div class="spend-label">${s.label||'Compras'}${s.payMethod?` · ${s.payMethod}`:''}</div><div class="spend-date">${s.date||''}</div></div>
-      <div class="spend-amount">${s.amount.toFixed(2)} €</div>
-    </div>`).join(''):'<p style="font-size:13px;color:var(--text3);text-align:center;padding:10px 0">Nenhum gasto registado ainda</p>';
+      <div class="spend-info">
+        <div class="spend-label">${s.label||'Compras'}${s.payMethod?` · <span style="font-size:11px;padding:1px 6px;border-radius:6px;background:var(--surface2);color:var(--text2)">${s.payMethod}</span>`:''}</div>
+        <div class="spend-date">${s.date||''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="spend-amount">${s.amount.toFixed(2)} €</div>
+        <button onclick="deleteSpending('${s.id}')" class="del-btn" title="Apagar registo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+    </div>`).join('') : '<p style="font-size:13px;color:var(--text3);text-align:center;padding:10px 0">Nenhum gasto neste período</p>';
 
   // recent done
   const recent = done.slice(0,5);
@@ -718,6 +758,12 @@ window.confirmTotal = async function(){
 
 window.closeModal = function(){
   document.getElementById('modalOverlay').classList.remove('show');
+};
+
+window.deleteSpending = async function(id){
+  if(!confirm('Apagar este registo de gasto?')) return;
+  await deleteDoc(doc(db,'spendings',id));
+  showToast('Registo apagado');
 };
 
 // ---- VOICE ----
