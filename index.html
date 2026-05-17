@@ -187,6 +187,9 @@ html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;colo
 .modal-btn{width:100%;height:50px;border-radius:var(--radius-sm);border:none;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer}
 .modal-btn.confirm{background:var(--text);color:#fff;margin-bottom:10px}
 .modal-btn.cancel{background:var(--surface2);color:var(--text2)}
+.pay-btn{flex:1;height:52px;border-radius:var(--radius-sm);border:1.5px solid var(--border2);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:all .15s}
+.pay-btn:hover{border-color:var(--text);color:var(--text)}
+.pay-btn.selected{border-color:var(--text);background:var(--text);color:#fff}
 
 /* TOAST */
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:200;max-width:300px;text-align:center}
@@ -376,13 +379,30 @@ html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;colo
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
-    <div class="modal-title">Compras concluídas!</div>
-    <div class="modal-sub">Qual foi o valor total gasto nesta ida às compras?</div>
+    <div class="modal-title">Finalizar compras</div>
+    <div class="modal-sub">Regista o valor e como pagaste.</div>
     <div class="modal-items" id="modalItems"></div>
     <div class="modal-input-row">
       <label>Total gasto</label>
       <input class="price-input" id="priceInput" type="number" step="0.01" min="0" placeholder="0.00"/>
       <span style="font-size:16px;font-weight:500;color:var(--text)">€</span>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px">Modo de pagamento</div>
+      <div style="display:flex;gap:8px">
+        <button class="pay-btn" id="pay-refeicao" onclick="selectPay('Cartão Refeição',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Refeição
+        </button>
+        <button class="pay-btn" id="pay-mb" onclick="selectPay('Multibanco',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h.01M10 15h4"/></svg>
+          Multibanco
+        </button>
+        <button class="pay-btn" id="pay-dinheiro" onclick="selectPay('Dinheiro',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>
+          Dinheiro
+        </button>
+      </div>
     </div>
     <button class="modal-btn confirm" onclick="confirmTotal()">Registar gasto</button>
     <button class="modal-btn cancel" onclick="closeModal()">Cancelar</button>
@@ -401,6 +421,13 @@ let currentUser = localStorage.getItem('cj_user') || 'Bruno';
 let taskFilter = 'all';
 let recognition = null;
 let pendingTotalItems = [];
+let selectedPayMethod = null;
+
+window.selectPay = function(method, el){
+  selectedPayMethod = method;
+  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+};
 let tasks = [], shopItems = [], spendings = [];
 
 // ---- CONFIG ----
@@ -588,7 +615,7 @@ function renderChart(){
   document.getElementById('spendHistory').innerHTML = hist.length?hist.map(s=>`
     <div class="spend-record">
       <div class="bar-avatar" style="background:${s.user==='Rita'?'var(--rita)':'var(--bruno)'};width:28px;height:28px;font-size:11px">${s.user[0]}</div>
-      <div class="spend-info"><div class="spend-label">${s.label||'Compras'}</div><div class="spend-date">${s.date||''}</div></div>
+      <div class="spend-info"><div class="spend-label">${s.label||'Compras'}${s.payMethod?` · ${s.payMethod}`:''}</div><div class="spend-date">${s.date||''}</div></div>
       <div class="spend-amount">${s.amount.toFixed(2)} €</div>
     </div>`).join(''):'<p style="font-size:13px;color:var(--text3);text-align:center;padding:10px 0">Nenhum gasto registado ainda</p>';
 
@@ -664,6 +691,8 @@ function shopCard(s){
 // ---- TOTAL MODAL ----
 function openTotalModal(items){
   pendingTotalItems = items;
+  selectedPayMethod = null;
+  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('selected'));
   document.getElementById('modalItems').innerHTML = items.map(i=>`
     <div class="modal-item"><span>${esc(i.text)}</span><span style="color:var(--text3)">${i.checkedBy||''}</span></div>`).join('');
   document.getElementById('priceInput').value='';
@@ -673,16 +702,18 @@ function openTotalModal(items){
 window.confirmTotal = async function(){
   const val = parseFloat(document.getElementById('priceInput').value);
   if(isNaN(val)||val<=0){ showToast('Introduz um valor válido'); return; }
+  if(!selectedPayMethod){ showToast('Escolhe o modo de pagamento'); return; }
   await addDoc(collection(db,'spendings'),{
     user: currentUser,
     amount: val,
+    payMethod: selectedPayMethod,
     label: 'Compras · '+pendingTotalItems.length+' itens',
     date: new Date().toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'}),
     items: pendingTotalItems.map(i=>i.text),
     createdAt: serverTimestamp()
   });
   closeModal();
-  showToast(`${val.toFixed(2)} € registados por ${currentUser}`);
+  showToast(`${val.toFixed(2)} € via ${selectedPayMethod} registados!`);
 };
 
 window.closeModal = function(){
